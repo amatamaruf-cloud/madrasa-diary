@@ -17,11 +17,10 @@ onSnapshot:next=>{const fn=()=>next(run());listen.push(fn);fn();return()=>{const
 const db={collection:c=>query(c,[]),doc:p=>({get:async()=>snap(all(),p),set:async v=>{const s=all();s[p]=v;localStorage.setItem(K,JSON.stringify(s));listen.forEach(f=>f())}})};
 const downloads={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=filename;document.body.append(a);a.click();a.remove()}};
 const shrink=async f=>{const i=await createImageBitmap(f),r=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*r;c.height=i.height*r;c.getContext("2d").drawImage(i,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.85).split(",")[1]};
-const sample={limits:async()=>({images:true}),json:async(prompt,o)=>{let code="";try{code=localStorage.getItem("code")||""}catch(e){}
-if(!code){code=window.prompt("অ্যাপের পাসকোড দিন")||"";}
-const r=await fetch("/api/read",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code,prompt,image:await shrink(o.images[0])})});
-if(!r.ok){if(r.status===401){try{localStorage.removeItem("code")}catch(e){}}throw new Error("read failed")}
-try{localStorage.setItem("code",code)}catch(e){}return (await r.json()).data}};
+const sample={limits:async()=>({images:true}),json:async(prompt,o)=>{
+const r=await fetch("/api/read",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt,image:await shrink(o.images[0])})});
+if(!r.ok)throw new Error("read failed");
+return (await r.json()).data}};
 window.claude={use:async n=>({db,downloads,sample})[n]||null};})();
 </script>
 <title>মাদরাসার ডায়রি</title>
