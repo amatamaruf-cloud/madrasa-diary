@@ -1,7 +1,7 @@
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).end();
   const { code, prompt, image } = req.body || {};
-  if (!process.env.APP_PASSCODE || code !== process.env.APP_PASSCODE) return res.status(401).end();
+ 
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
